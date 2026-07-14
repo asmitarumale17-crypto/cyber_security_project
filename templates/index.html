@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cybersecurity Tools - SecureCheck</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #1e40af;
+            --secondary-color: #dc2626;
+            --success-color: #16a34a;
+            --warning-color: #ea580c;
+            --danger-color: #991b1b;
+            --light-bg: #f8fafc;
+            --dark-text: #0f172a;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--dark-text);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .tabs-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: var(--primary-color);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-text);
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="number"],
+        input[type="url"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: 'Courier New', monospace;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+        }
+
+        button:hover {
+            background: #1e3a8a;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(30, 64, 175, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--secondary-color);
+        }
+
+        .btn-secondary:hover {
+            background: #b91c1c;
+        }
+
+        .result-container {
+            background: var(--light-bg);
+            border-left: 4px solid var(--primary-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .result-container.show {
+            display: block;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .strength-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .strength-bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .strength-bar-fill.very-weak { background: #991b1b; width: 16%; }
+        .strength-bar-fill.weak { background: #dc2626; width: 33%; }
+        .strength-bar-fill.fair { background: #ea580c; width: 50%; }
+        .strength-bar-fill.good { background: #16a34a; width: 83%; }
+        .strength-bar-fill.strong { background: #059669; width: 100%; }
+
+        .strength-text {
+            margin-top: 10px;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .strength-text.very-weak { color: #991b1b; }
+        .strength-text.weak { color: #dc2626; }
+        .strength-text.fair { color: #ea580c; }
+        .strength-text.good { color: #16a34a; }
+        .strength-text.strong { color: #059669; }
+
+        .feedback-list {
+            list-style: none;
+            margin-top: 15px;
+        }
+
+        .feedback-list li {
+            padding: 8px 0;
+            color: #d97706;
+            font-size: 0.95em;
+            display: flex;
+            align-items: center;
+        }
+
+        .feedback-list li:before {
+            content: "⚠ ";
+            margin-right: 8px;
+            font-weight: bold;
+        }
+
+        .vulnerability-list {
+            list-style: none;
+            margin-top: 15px;
+        }
+
+        .vulnerability-list li {
+            padding: 10px;
+            background: #fee2e2;
+            border-left: 3px solid #dc2626;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            color: var(--danger-color);
+            font-size: 0.95em;
+        }
+
+        .safe-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+
+        .badge-safe {
+            background: #dcfce7;
+            color: var(--success-color);
+        }
+
+        .badge-unsafe {
+            background: #fee2e2;
+            color: var(--danger-color);
+        }
+
+        .hash-output {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 8px;
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            margin-top: 15px;
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 8px 16px;
+            font-size: 0.85em;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .info-box {
+            background: #eff6ff;
+            border-left: 4px solid var(--primary-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+            color: #1e40af;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .tabs-container {
+                justify-content: flex-start;
+                overflow-x: auto;
+            }
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 50px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 SecureCheck</h1>
+            <p>Professional Cybersecurity Tools for Password Strength, Hashing & Vulnerability Detection</p>
+        </header>
+
+        <div class="tabs-container">
+            <button class="tab-btn active" onclick="switchTab('password')">🔑 Password Strength</button>
+            <button class="tab-btn" onclick="switchTab('generator')">⚡ Generate Password</button>
+            <button class="tab-btn" onclick="switchTab('hash')">🔒 Hash Generator</button>
+            <button class="tab-btn" onclick="switchTab('url')">🔗 URL Safety Check</button>
+            <button class="tab-btn" onclick="switchTab('sql')">🛡️ SQL Injection Detector</button>
+        </div>
+
+        <!-- Password Strength Tab -->
+        <div id="password" class="tab-content active">
+            <div class="card">
+                <h2>🔑 Password Strength Checker</h2>
+                <div class="info-box">
+                    📌 Enter your password to analyze its strength and get recommendations for improvement.
+                </div>
+                <div class="form-group">
+                    <label for="passwordInput">Enter Password:</label>
+                    <input type="password" id="passwordInput" placeholder="Type your password here...">
+                </div>
+                <button onclick="checkPasswordStrength()">Check Strength</button>
+                <button class="btn-secondary" onclick="togglePasswordVisibility()">👁️ Show/Hide</button>
+                
+                <div id="passwordResult" class="result-container">
+                    <h3>Strength Analysis</h3>
+                    <div class="strength-bar">
+                        <div id="strengthBarFill" class="strength-bar-fill"></div>
+                    </div>
+                    <div id="strengthText" class="strength-text"></div>
+                    <ul id="feedbackList" class="feedback-list"></ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Password Generator Tab -->
+        <div id="generator" class="tab-content">
+            <div class="card">
+                <h2>⚡ Strong Password Generator</h2>
+                <div class="info-box">
+                    📌 Generate cryptographically secure random passwords with customizable length.
+                </div>
+                <div class="form-group">
+                    <label for="passwordLength">Password Length:</label>
+                    <input type="number" id="passwordLength" min="8" max="64" value="16">
+                </div>
+                <button onclick="generatePassword()">Generate Password</button>
+                
+                <div id="generatorResult" class="result-container">
+                    <h3>Generated Password</h3>
+                    <div class="hash-output" id="generatedPassword"></div>
+                    <button class="copy-btn" onclick="copyToClipboard('generatedPassword')">📋 Copy</button>
+                    <div id="generatedStrength"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hash Generator Tab -->
+        <div id="hash" class="tab-content">
+            <div class="card">
+                <h2>🔒 Hash Generator</h2>
+                <div class="info-box">
+                    📌 Convert text to hashes using MD5, SHA1, SHA256, or SHA512 algorithms.
+                </div>
+                <div class="form-group">
+                    <label for="hashInput">Enter Text to Hash:</label>
+                    <textarea id="hashInput" placeholder="Enter text here..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="hashAlgorithm">Select Algorithm:</label>
+                    <select id="hashAlgorithm">
+                        <option value="sha256">SHA-256 (Recommended)</option>
+                        <option value="sha512">SHA-512</option>
+                        <option value="sha1">SHA-1</option>
+                        <option value="md5">MD5 (Legacy)</option>
+                    </select>
+                </div>
+                <button onclick="hashText()">Generate Hash</button>
+                
+                <div id="hashResult" class="result-container">
+                    <h3>Hash Output</h3>
+                    <div id="hashAlgoLabel"></div>
+                    <div class="hash-output" id="hashOutput"></div>
+                    <button class="copy-btn" onclick="copyToClipboard('hashOutput')">📋 Copy</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- URL Safety Tab -->
+        <div id="url" class="tab-content">
+            <div class="card">
+                <h2>🔗 URL Safety Checker</h2>
+                <div class="info-box">
+                    📌 Validate URLs and detect potential security issues like HTTP vs HTTPS.
+                </div>
+                <div class="form-group">
+                    <label for="urlInput">Enter URL:</label>
+                    <input type="url" id="urlInput" placeholder="https://example.com">
+                </div>
+                <button onclick="checkURLSafety()">Check URL Safety</button>
+                
+                <div id="urlResult" class="result-container">
+                    <h3>Safety Analysis</h3>
+                    <div id="urlStatus"></div>
+                    <ul id="urlIssues" class="vulnerability-list"></ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SQL Injection Detector Tab -->
+        <div id="sql" class="tab-content">
+            <div class="card">
+                <h2>🛡️ SQL Injection Detector</h2>
+                <div class="info-box">
+                    📌 Analyze SQL queries to detect potential injection attacks and malicious patterns.
+                </div>
+                <div class="form-group">
+                    <label for="sqlInput">Enter SQL Query:</label>
+                    <textarea id="sqlInput" placeholder="SELECT * FROM users WHERE id = 1;"></textarea>
+                </div>
+                <button onclick="checkSQLInjection()">Scan for Vulnerabilities</button>
+                
+                <div id="sqlResult" class="result-container">
+                    <h3>Vulnerability Analysis</h3>
+                    <div id="sqlStatus"></div>
+                    <ul id="sqlVulnerabilities" class="vulnerability-list"></ul>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>🔐 SecureCheck v1.0 | Cybersecurity Analysis Tool | Stay Secure Online</p>
+        </footer>
+    </div>
+
+    <script>
+        // Tab switching
+        function switchTab(tabName) {
+            const tabs = document.querySelectorAll('.tab-content');
+            const buttons = document.querySelectorAll('.tab-btn');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Password strength checker
+        async function checkPasswordStrength() {
+            const password = document.getElementById('passwordInput').value;
+            
+            if (!password) {
+                alert('Please enter a password');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/password-strength', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password })
+                });
+                
+                const data = await response.json();
+                displayPasswordStrength(data);
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error checking password strength');
+            }
+        }
+
+        function displayPasswordStrength(data) {
+            const resultContainer = document.getElementById('passwordResult');
+            const barFill = document.getElementById('strengthBarFill');
+            const strengthText = document.getElementById('strengthText');
+            const feedbackList = document.getElementById('feedbackList');
+            
+            const strengthLower = data.strength.toLowerCase().replace(' ', '-');
+            
+            barFill.className = `strength-bar-fill ${strengthLower}`;
+            strengthText.textContent = `Strength: ${data.strength} (${data.score}/${data.max_score})`;
+            strengthText.className = `strength-text ${strengthLower}`;
+            
+            feedbackList.innerHTML = '';
+            if (data.feedback.length === 0) {
+                feedbackList.innerHTML = '<li style="color: #059669;">✓ Password meets all security criteria!</li>';
+            } else {
+                data.feedback.forEach(item => {
+                    const li = document.createElement('li');
+                    li.textContent = item;
+                    feedbackList.appendChild(li);
+                });
+            }
+            
+            resultContainer.classList.add('show');
+        }
+
+        // Password generator
+        async function generatePassword() {
+            const length = document.getElementById('passwordLength').value;
+            
+            try {
+                const response = await fetch('/api/generate-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ length })
+                });
+                
+                const data = await response.json();
+                const resultContainer = document.getElementById('generatorResult');
+                document.getElementById('generatedPassword').textContent = data.password;
+                
+                const strengthLower = data.strength.strength.toLowerCase().replace(' ', '-');
+                document.getElementById('generatedStrength').innerHTML = `
+                    <div style="margin-top: 15px;">
+                        <strong>Password Strength:</strong> <span style="color: #16a34a;">${data.strength.strength}</span>
+                    </div>
+                `;
+                
+                resultContainer.classList.add('show');
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error generating password');
+            }
+        }
+
+        // Hash generator
+        async function hashText() {
+            const text = document.getElementById('hashInput').value;
+            const algorithm = document.getElementById('hashAlgorithm').value;
+            
+            if (!text) {
+                alert('Please enter text to hash');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/hash-text', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text, algorithm })
+                });
+                
+                const data = await response.json();
+                const resultContainer = document.getElementById('hashResult');
+                
+                const algoLabel = {
+                    'md5': 'MD5 Hash',
+                    'sha1': 'SHA-1 Hash',
+                    'sha256': 'SHA-256 Hash',
+                    'sha512': 'SHA-512 Hash'
+                };
+                
+                document.getElementById('hashAlgoLabel').innerHTML = `<strong>${algoLabel[algorithm]}</strong>`;
+                document.getElementById('hashOutput').textContent = data.hash;
+                resultContainer.classList.add('show');
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error generating hash');
+            }
+        }
+
+        // URL safety checker
+        async function checkURLSafety() {
+            const url = document.getElementById('urlInput').value;
+            
+            if (!url) {
+                alert('Please enter a URL');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/check-url', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url })
+                });
+                
+                const data = await response.json();
+                const resultContainer = document.getElementById('urlResult');
+                const statusDiv = document.getElementById('urlStatus');
+                const issuesList = document.getElementById('urlIssues');
+                
+                const badgeClass = data.safe ? 'badge-safe' : 'badge-unsafe';
+                const statusText = data.safe ? '✓ Safe' : '⚠️ Unsafe';
+                
+                statusDiv.innerHTML = `<div class="safe-badge ${badgeClass}">${statusText}</div>`;
+                
+                issuesList.innerHTML = '';
+                if (data.issues.length > 0) {
+                    data.issues.forEach(issue => {
+                        const li = document.createElement('li');
+                        li.textContent = issue;
+                        issuesList.appendChild(li);
+                    });
+                } else {
+                    issuesList.innerHTML = '<li style="background: #dcfce7; border-left-color: #16a34a; color: #16a34a;">✓ No security issues detected</li>';
+                }
+                
+                resultContainer.classList.add('show');
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error checking URL safety');
+            }
+        }
+
+        // SQL Injection detector
+        async function checkSQLInjection() {
+            const query = document.getElementById('sqlInput').value;
+            
+            if (!query) {
+                alert('Please enter a SQL query');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/check-sql-injection', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query })
+                });
+                
+                const data = await response.json();
+                const resultContainer = document.getElementById('sqlResult');
+                const statusDiv = document.getElementById('sqlStatus');
+                const vulnList = document.getElementById('sqlVulnerabilities');
+                
+                const badgeClass = data.vulnerable ? 'badge-unsafe' : 'badge-safe';
+                const statusText = data.vulnerable ? '🚨 VULNERABLE' : '✓ Safe';
+                
+                statusDiv.innerHTML = `<div class="safe-badge ${badgeClass}">${statusText}</div>`;
+                
+                vulnList.innerHTML = '';
+                if (data.vulnerabilities.length > 0) {
+                    data.vulnerabilities.forEach(vuln => {
+                        const li = document.createElement('li');
+                        li.textContent = vuln;
+                        vulnList.appendChild(li);
+                    });
+                } else {
+                    vulnList.innerHTML = '<li style="background: #dcfce7; border-left-color: #16a34a; color: #16a34a;">✓ No SQL injection patterns detected</li>';
+                }
+                
+                resultContainer.classList.add('show');
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error checking SQL injection');
+            }
+        }
+
+        // Utility functions
+        function togglePasswordVisibility() {
+            const input = document.getElementById('passwordInput');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            const text = element.textContent;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                alert('✓ Copied to clipboard!');
+            }).catch(() => {
+                // Fallback for older browsers
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                alert('✓ Copied to clipboard!');
+            });
+        }
+    </script>
+</body>
+</html>
